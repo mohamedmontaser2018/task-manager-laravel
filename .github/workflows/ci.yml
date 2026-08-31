@@ -31,8 +31,20 @@ jobs:
           extensions: mbstring, pdo, pdo_mysql, xml, ctype, json, bcmath, fileinfo, tokenizer
           coverage: none
 
-      - name: Install dependencies
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install PHP dependencies
         run: composer install --no-progress --prefer-dist
+
+      - name: Install JS dependencies and build frontend assets
+        # The "/" route renders welcome.blade.php via Vite, which needs a
+        # built manifest (public/build/manifest.json) to exist.
+        run: |
+          npm ci
+          npm run build
 
       - name: Prepare environment
         run: |
